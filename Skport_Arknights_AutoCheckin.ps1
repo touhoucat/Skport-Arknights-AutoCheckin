@@ -297,10 +297,10 @@ if ($AccountList.Count -gt 0) {
 
                 if ($null -ne $code -and $code -eq 10000) {
                     $ok = $false
-                    $msg = "Token expired after refresh! (Code: 10000)"
+                    $msg = "Token expired after refresh! (Code:10000)"
                 } else {
                     $ok = $true
-                    $msg = if ($null -ne $code -and "" -ne "$code") { "$apiMsg (Code: $code)" } else { $apiMsg }
+                    $msg = if ($null -ne $code -and "" -ne "$code") { "$apiMsg (Code:$code)" } else { $apiMsg }
                 }
             }
             catch {
