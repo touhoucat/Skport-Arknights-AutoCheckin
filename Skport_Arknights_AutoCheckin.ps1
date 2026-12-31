@@ -144,12 +144,21 @@ function Invoke-Attendance ($Uid, $Key, $Token) {
     $sigHeader = [ordered]@{ platform = '3'; timestamp = $ts; dId = ""; vName = '1.0.0' } | ConvertTo-Json -Compress
     $hmac = Get-Hex ([Security.Cryptography.HMACSHA256]::new([Text.Encoding]::UTF8.GetBytes($Token))) "/api/v1/game/attendance$body$ts$sigHeader"
     $headers = @{
-        'Accept' = '*/*'; 'Accept-Encoding' = 'gzip, deflate, br'; 'Content-Type' = 'application/json'
+        'Accept' = '*/*'
+        'Accept-Encoding' = 'gzip, deflate, br'
+        'Content-Type' = 'application/json'
         'User-Agent' = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
-        'Referer' = 'https://game.skport.com/'; 'Origin' = 'https://game.skport.com'
-        'Sec-Fetch-Dest' = 'empty'; 'Sec-Fetch-Mode' = 'cors'; 'Sec-Fetch-Site' = 'same-site'
-        'platform' = '3'; 'vName' = '1.0.0'; 'timestamp' = $ts
-        'cred' = $Key; 'sk-game-role' = "3_$($Uid)_$server"; 'sk-language' = $language
+        'Referer' = 'https://game.skport.com/'
+        'Origin' = 'https://game.skport.com'
+        'Sec-Fetch-Dest' = 'empty'
+        'Sec-Fetch-Mode' = 'cors'
+        'Sec-Fetch-Site' = 'same-site'
+        'platform' = '3'
+        'vName' = '1.0.0'
+        'timestamp' = $ts
+        'cred' = $Key
+        'sk-game-role' = "3_$($Uid)_$server"
+        'sk-language' = $language
         'sign' = Get-Hex ([Security.Cryptography.MD5]::Create()) $hmac
     }
 
