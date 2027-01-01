@@ -173,8 +173,9 @@ function Invoke-Attendance ($Uid, $Key, $Token) {
         if ($resp.message) { $msg = $resp.message }
     }
     # Show the code only when there is one and it is not 0
-    if ("$($resp.code)" -notin "", "0") { $msg = "$msg (Code=$($resp.code))" }
-    @{ OK = $ok; Message = $msg }
+    $code = "$($resp.code)"
+    if ($code -notin "", "0") { $msg = "$msg (Code=$code)" }
+    @{ OK = $ok; Code = $code; Message = $msg }
 }
 
 # ── Telegram ───────────────────────────────────────────
@@ -217,8 +218,8 @@ foreach ($acc in $accounts) {
 
     $line = "$(if ($r.OK) { '✅' } else { '❌' }) [$($acc.UID)]: $($r.Message)"
     Write-Host "└─ $line" -ForegroundColor $(if ($r.OK) { "Green" } else { "Red" })
-    # "Already signed in" replies are not sent to Telegram
-    if ($r.Message -notmatch "(?i)repeat|already|重複|重复|중복") { $results += $line }
+    # "Already signed in" (10001) is not sent to Telegram
+    if ($r.Code -ne "10001") { $results += $line }
 }
 
 if ($telegram_notify -and $telegramBotToken -and $myTelegramID -and $results) {
