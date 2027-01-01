@@ -70,7 +70,7 @@ elseif ($IsLinux) {
     $CronReboot = "@reboot sleep 60 && `"$PwshExe`" -File `"$ScriptPath`" > /dev/null 2>&1"
     
     $CurrentCron = try { crontab -l 2>$null } catch { "" }
-    $NewCron = ($CurrentCron -split "`n" | Where-Object { $_ -notmatch $ScriptName })
+    $NewCron = @($CurrentCron -split "`n" | Where-Object { $_ -and $_ -notmatch [regex]::Escape($ScriptName) })
     $NewCron += $CronDaily
     $NewCron += $CronReboot
     
@@ -79,7 +79,8 @@ elseif ($IsLinux) {
     
     try {
         & crontab $TempFile
-        Write-Host "✅ Linux Crontab: Updated." -ForegroundColor Green
+        if ($LASTEXITCODE -eq 0) { Write-Host "✅ Linux Crontab: Updated." -ForegroundColor Green }
+        else { Write-Host "❌ Linux Crontab: Failed." -ForegroundColor Red }
     }
     finally {
         Remove-Item $TempFile
