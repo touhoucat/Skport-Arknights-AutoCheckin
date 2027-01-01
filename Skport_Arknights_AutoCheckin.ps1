@@ -119,7 +119,6 @@ function Get-SkToken ([string]$OAuthKey) {
             if (!$token) { Start-Sleep -Milliseconds 250 }
         }
     }
-    catch { if ("$_" -like "Timeout:*") { throw } }
     finally {
         if ($ws) { $ws.Dispose() }
         if ($proc) {
@@ -164,7 +163,7 @@ function Invoke-Attendance ($Uid, $Key, $Token) {
 
     try {
         $resp = Invoke-RestMethod "https://zonai.skport.com/api/v1/game/attendance" -Method Post -Headers $headers -Body $body -TimeoutSec 60
-        $ok = "$($resp.code)" -in "", "0"
+        $ok = "$($resp.code)" -eq "0"
         $msg = if ("$($resp.code)" -eq "10000") { "Token expired after refresh!" } elseif ($resp.message) { $resp.message } elseif ($resp.msg) { $resp.msg } else { "OK" }
     }
     catch {
@@ -229,7 +228,7 @@ if ($telegram_notify -and $telegramBotToken -and $myTelegramID -and $results) {
         $null = Invoke-RestMethod "https://api.telegram.org/bot$telegramBotToken/sendMessage" -Method Post -Body ([Text.Encoding]::UTF8.GetBytes($json)) -ContentType "application/json; charset=utf-8" -TimeoutSec 30
         Write-StepTime "Telegram notification sent"
     }
-    catch {}
+    catch { Write-Host "⚠️ Telegram send failed: $($_.Exception.Message)" -ForegroundColor Yellow }
 }
 
 Write-Host ("⏱️ Done: {0:0.#}s" -f $Watch.Elapsed.TotalSeconds) -ForegroundColor DarkGray
